@@ -318,17 +318,6 @@ export default function App() {
             <FeatureCard key={f.label} feature={f} />
           ))}
           <div className="feature-card" style={{ gridColumn: '1 / -1' }}>
-            <span className="feature-label">From the Developer</span>
-            <h3 className="feature-title">Built for Brains That Hate Boring Trackers</h3>
-            <p className="feature-desc">
-              I have ADHD, and every habit app I tried turned into a chore list I quietly abandoned. So I
-              built the one I'd keep opening: a monster that needs me, a silo to dig out of, rivals who
-              notice when I slack, and goofy animations as a reward. If streak counters have never worked
-              on you, this might.
-            </p>
-            <p className="feature-desc">— Michael, Social Sin LLC</p>
-          </div>
-          <div className="feature-card" style={{ gridColumn: '1 / -1' }}>
             <span className="feature-label">{COMING_SOON.label}</span>
             <h3 className="feature-title">{COMING_SOON.title}</h3>
             <p className="feature-desc">{COMING_SOON.description}</p>
