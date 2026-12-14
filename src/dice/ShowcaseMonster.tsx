@@ -19,6 +19,19 @@ export const layerUrl = (path: string) => `/lab/a/${path}`
 export const monsterUrls = (monster: ShowcaseMonsterData) =>
   [...monster.layers, ...Object.values(monster.eyes)].map(layerUrl)
 
+/** Resolves once every layer has loaded (or failed), so the monster appears whole. */
+export const preloadMonster = (monster: ShowcaseMonsterData) =>
+  Promise.all(
+    monsterUrls(monster).map(
+      (url) =>
+        new Promise<void>((resolve) => {
+          const img = new Image()
+          img.onload = img.onerror = () => resolve()
+          img.src = url
+        }),
+    ),
+  )
+
 const between = (min: number, max: number) => min + Math.random() * (max - min)
 const pick = <T,>(pool: T[]) => pool[Math.floor(Math.random() * pool.length)]
 

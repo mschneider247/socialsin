@@ -111,6 +111,7 @@
   function placementOf(link) {
     if (page !== 'home') { return page; }
     if (link.closest('.d20-card')) { return 'd20'; }
+    if (link.closest('.store-bar')) { return 'store_bar'; }
     if (link.closest('header')) { return 'header'; }
     if (link.closest('.hero')) { return 'hero'; }
     if (link.closest('.download-section')) { return 'download'; }

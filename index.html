@@ -8,9 +8,10 @@
     <link rel="canonical" href="https://socialsin.com/" />
     <meta name="theme-color" content="#120e08" />
     <!-- Set before first paint, so nothing swaps once the page is up: this
-         visit's lab (/theme/lab.js, shared with the other pages) and which
-         of the hero's lines it shows (TAGLINES and SUBHEADS in src/App.tsx,
-         HERO_LINES of each). -->
+         visit's lab (/theme/lab.js, shared with the other pages), which of
+         the hero's lines it shows (TAGLINES and SUBHEADS in src/App.tsx,
+         HERO_LINES of each), and the visitor's phone, whose store leads every
+         download button (src/platform.ts; the same test as get/). -->
     <link rel="stylesheet" href="/theme/lab.css" />
     <script src="/theme/lab.js"></script>
     <script>
@@ -19,8 +20,13 @@
         var root = document.documentElement;
         root.setAttribute('data-tagline', String(Math.floor(Math.random() * HERO_LINES)));
         root.setAttribute('data-subhead', String(Math.floor(Math.random() * HERO_LINES)));
+        var ua = navigator.userAgent || '';
+        var ios = /iPhone|iPad|iPod/.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1);
+        root.setAttribute('data-platform', ios ? 'ios' : /Android/.test(ua) ? 'android' : 'desktop');
       })();
     </script>
+    <!-- The dressed monsters (src/dice/showcase.ts): the hero's comes first. -->
+    <link rel="preload" href="/lab/showcase.json" as="fetch" crossorigin />
     <link rel="icon" type="image/png" href="/icon-512.png" />
     <link rel="apple-touch-icon" href="/icon-512.png" />
 

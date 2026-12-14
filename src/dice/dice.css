@@ -230,8 +230,9 @@
 }
 
 .d20-card__close:focus-visible,
+.d20-get:focus-visible,
 .d20-again:focus-visible,
-.d20-store:focus-visible {
+.d20-card__other a:focus-visible {
   outline: 2px solid var(--accent);
   outline-offset: 2px;
 }
@@ -309,58 +310,105 @@
   color: var(--accent);
 }
 
+/* "Free" next to the gold button, tied to the monster just shown. */
+.d20-card__pitch {
+  margin-top: 1rem;
+  font-size: 0.95rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  color: var(--accent);
+}
+
+/* The visitor's store is the gold button (both, on a desktop), Roll Again
+   beside it. */
 .d20-card__actions {
   display: flex;
-  flex-wrap: wrap;
-  align-items: center;
+  align-items: stretch;
   gap: 0.5rem;
-  margin-top: 1rem;
+  margin-top: 0.5rem;
 }
 
 /* A small (framed) lab skin, stretched so its frame meets the button's
    edges and never flipped: the app's mark of something tappable. */
-.d20-again {
-  padding: 0.6rem 1.1rem;
-  border: 0;
+.d20-get {
+  flex: 1 1 0;
+  min-width: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.45rem;
+  padding: 0.65rem 0.9rem;
   border-radius: var(--radius);
   background: var(--skin, none) 0 0 / 100% 100% no-repeat, var(--accent);
   color: var(--on-accent);
-  font-family: var(--font);
-  font-size: 0.9rem;
+  font-size: 0.95rem;
   font-weight: 700;
-  letter-spacing: 0.14em;
-  cursor: pointer;
+  letter-spacing: 0.06em;
+  white-space: nowrap;
   transition: filter 0.15s, transform 0.15s;
 }
 
-.d20-again:hover {
+.d20-get + .d20-get {
+  --skin: var(--skin-s4);
+}
+
+.d20-get:hover {
   filter: brightness(1.12);
   transform: translateY(-1px);
 }
 
-.d20-again:active {
+.d20-get:active {
   transform: none;
 }
 
-.d20-store {
-  padding: 0.55rem 0.9rem;
+.d20-again {
+  flex: 0 0 auto;
+  padding: 0.6rem 1rem;
   border-radius: var(--radius);
-  border: 1px solid var(--border);
-  background: var(--skin-s, none) 0 0 / 100% 100% no-repeat, rgba(var(--bg-rgb), 0.55);
-  color: var(--text-muted);
+  border: 1px solid rgba(var(--accent-rgb), 0.35);
+  background: var(--skin-s3) 0 0 / 100% 100% no-repeat, rgba(var(--bg-rgb), 0.55);
+  color: var(--text);
+  font-family: var(--font);
   font-size: 0.85rem;
-  font-weight: 600;
-  letter-spacing: 0.05em;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  white-space: nowrap;
+  cursor: pointer;
   transition: color 0.15s, border-color 0.15s, background-color 0.15s;
 }
 
-.d20-store:nth-child(2) { --skin-s: var(--skin-s3); }
-.d20-store:nth-child(3) { --skin-s: var(--skin-s4); }
-
-.d20-store:hover {
+.d20-again:hover {
   color: var(--accent);
-  border-color: rgba(var(--accent-rgb), 0.45);
+  border-color: rgba(var(--accent-rgb), 0.6);
   background-color: var(--accent-dim);
+}
+
+/* Both stores and Roll Again share one row on a desktop: tighter. */
+.d20-card__actions[data-stores='2'] .d20-get {
+  padding-inline: 0.6rem;
+  font-size: 0.88rem;
+}
+
+.d20-card__actions[data-stores='2'] .d20-again {
+  padding-inline: 0.75rem;
+  letter-spacing: 0.1em;
+}
+
+/* The other store, for someone on the wrong phone. */
+.d20-card__other {
+  margin-top: 0.6rem;
+  font-size: 0.82rem;
+}
+
+.d20-card__other a {
+  color: var(--text-muted);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  transition: color 0.15s;
+}
+
+.d20-card__other a:hover {
+  color: var(--accent);
 }
 
 @media (max-width: 600px) {
@@ -382,17 +430,13 @@
     font-size: 1.6rem;
   }
 
-  .d20-card__actions {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
+  /* A narrow desktop window: the two stores side by side, Roll Again under. */
+  .d20-card__actions[data-stores='2'] {
+    flex-wrap: wrap;
   }
 
-  .d20-again {
-    grid-column: 1 / -1;
-  }
-
-  .d20-store {
-    text-align: center;
+  .d20-card__actions[data-stores='2'] .d20-again {
+    flex: 1 1 100%;
   }
 }
 

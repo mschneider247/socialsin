@@ -1,9 +1,12 @@
 import './App.css'
 import D20Dock from './dice/D20Dock'
+import HeroMonster from './HeroMonster'
+import { AndroidIcon, AppleIcon, DiscordIcon } from './icons'
 import AmbientLab from './lab/AmbientLab'
 import LoopClip from './LoopClip'
 import { SHOT_WIDTH, shotHeight, shotSrc, shotSrcSet } from './media'
 import type { ClipName } from './media'
+import StoreBar from './StoreBar'
 
 const LINKS = {
   ios: 'https://apps.apple.com/us/app/habit-beast-monster-trainer/id6760268226',
@@ -23,6 +26,9 @@ const TAGLINES = [
   'Do ze habit. Feed ze monster. Flee ze silo.',
   'Doctor! Ze silo is dark and ze monster is soft.',
 ]
+
+// What the app is, in plain words, before the lab assistant's voice takes over.
+const PITCH = 'A habit tracker where your habits train a monster. Free, no ads.'
 
 const SUBHEADS = [
   'Your habits power the dig. Skip them and ze silo fights back.',
@@ -161,11 +167,15 @@ export default function App() {
         <div className="hero-glow" />
         <div className="hero-content">
           <p className="hero-eyebrow">Available Now</p>
-          <h1 className="game-title">
-            HABIT{' '}
-            <br />
-            BEAST
-          </h1>
+          <div className="hero-title-row">
+            <h1 className="game-title">
+              HABIT{' '}
+              <br />
+              BEAST
+            </h1>
+            <HeroMonster />
+          </div>
+          <p className="hero-pitch">{PITCH}</p>
           <p className="tagline">
             {TAGLINES.map((line, i) => (
               <span key={i} className="hero-line" data-line={i}>
@@ -180,26 +190,39 @@ export default function App() {
               </span>
             ))}
           </p>
+          {/* Both stores are in the page; App.css shows the visitor's phone's
+              as the one big button and the other as a small link
+              (<html data-platform>, src/platform.ts). Desktops get both. */}
           <div className="hero-cta">
             <a
               href={LINKS.ios}
               className="btn btn-primary"
+              data-store="ios"
               target="_blank"
               rel="noopener noreferrer"
             >
               <AppleIcon />
-              Download on iOS
+              Get it free on the App Store
             </a>
             <a
               href={LINKS.android}
               className="btn btn-primary"
+              data-store="android"
               target="_blank"
               rel="noopener noreferrer"
             >
               <AndroidIcon />
-              Google Play
+              Get it free on Google Play
             </a>
           </div>
+          <p className="hero-other-store">
+            <a href={LINKS.android} data-store="android" target="_blank" rel="noopener noreferrer">
+              On Android? Get it on Google Play
+            </a>
+            <a href={LINKS.ios} data-store="ios" target="_blank" rel="noopener noreferrer">
+              On iPhone? Get it on the App Store
+            </a>
+          </p>
         </div>
       </section>
 
@@ -395,6 +418,7 @@ export default function App() {
       </footer>
 
       <D20Dock links={LINKS} />
+      <StoreBar links={LINKS} />
     </div>
   )
 }
@@ -420,29 +444,5 @@ function FeatureCard({ feature, wide }: { feature: Feature; wide?: boolean }) {
         <p className="feature-desc">{feature.description}</p>
       </div>
     </div>
-  )
-}
-
-function AppleIcon({ size = 20 }: { size?: number }) {
-  return (
-    <svg width={size} height={size} viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-      <path d="M18.71 19.5c-.83 1.24-1.71 2.45-3.05 2.47-1.34.03-1.77-.79-3.29-.79-1.53 0-2 .77-3.27.82-1.31.05-2.3-1.32-3.14-2.53C4.25 17 2.94 12.45 4.7 9.39c.87-1.52 2.43-2.48 4.12-2.51 1.28-.02 2.5.87 3.29.87.78 0 2.26-1.07 3.8-.91.65.03 2.47.26 3.64 1.98-.09.06-2.17 1.28-2.15 3.81.03 3.02 2.65 4.03 2.68 4.04-.03.07-.42 1.44-1.38 2.83M13 3.5c.73-.83 1.94-1.46 2.94-1.5.13 1.17-.34 2.35-1.04 3.19-.69.85-1.83 1.51-2.95 1.42-.15-1.15.41-2.35 1.05-3.11z" />
-    </svg>
-  )
-}
-
-function DiscordIcon({ size = 20 }: { size?: number }) {
-  return (
-    <svg width={size} height={size} viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-      <path d="M20.317 4.37a19.791 19.791 0 0 0-4.885-1.515.074.074 0 0 0-.079.037c-.21.375-.444.864-.608 1.25a18.27 18.27 0 0 0-5.487 0 12.64 12.64 0 0 0-.617-1.25.077.077 0 0 0-.079-.037A19.736 19.736 0 0 0 3.677 4.37a.07.07 0 0 0-.032.027C.533 9.046-.32 13.58.099 18.057a.082.082 0 0 0 .031.057 19.9 19.9 0 0 0 5.993 3.03.078.078 0 0 0 .084-.028 14.09 14.09 0 0 0 1.226-1.994.076.076 0 0 0-.041-.106 13.107 13.107 0 0 1-1.872-.892.077.077 0 0 1-.008-.128 10.2 10.2 0 0 0 .372-.292.074.074 0 0 1 .077-.01c3.928 1.793 8.18 1.793 12.062 0a.074.074 0 0 1 .078.01c.12.098.246.198.373.292a.077.077 0 0 1-.006.127 12.299 12.299 0 0 1-1.873.892.077.077 0 0 0-.041.107c.36.698.772 1.362 1.225 1.993a.076.076 0 0 0 .084.028 19.839 19.839 0 0 0 6.002-3.03.077.077 0 0 0 .032-.054c.5-5.177-.838-9.674-3.549-13.66a.061.061 0 0 0-.031-.03zM8.02 15.33c-1.183 0-2.157-1.085-2.157-2.419 0-1.333.956-2.419 2.157-2.419 1.21 0 2.176 1.096 2.157 2.42 0 1.333-.956 2.418-2.157 2.418zm7.975 0c-1.183 0-2.157-1.085-2.157-2.419 0-1.333.955-2.419 2.157-2.419 1.21 0 2.176 1.096 2.157 2.42 0 1.333-.946 2.418-2.157 2.418z" />
-    </svg>
-  )
-}
-
-function AndroidIcon({ size = 20 }: { size?: number }) {
-  return (
-    <svg width={size} height={size} viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-      <path d="M17.523 15.341c-.551 0-.999-.449-.999-1s.448-.999.999-.999c.551 0 .999.448.999.999s-.448 1-.999 1m-11.046 0c-.551 0-.999-.449-.999-1s.448-.999.999-.999c.551 0 .999.448.999.999s-.448 1-.999 1m11.405-6.02l1.997-3.459a.416.416 0 0 0-.152-.568.416.416 0 0 0-.568.152l-2.022 3.503C15.59 8.244 13.853 7.851 12 7.851s-3.59.393-5.137 1.099L4.841 5.447a.416.416 0 0 0-.568-.152.416.416 0 0 0-.152.568l1.997 3.459C3.655 10.568 2.335 12.547 2 14.891h20c-.335-2.344-1.655-4.323-4.118-5.57" />
-    </svg>
   )
 }

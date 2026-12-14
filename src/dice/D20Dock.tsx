@@ -3,6 +3,7 @@ import type { CSSProperties } from 'react'
 import type { D20Handle } from './d20Scene'
 import { SPOTLIGHTS, pickFresh, rollHeadline } from './encounters'
 import type { Spotlight } from './encounters'
+import { STORE_ICON } from '../icons'
 import { emitLabEvent } from '../lab/events'
 import { rerollHeroLines } from '../lab/heroLines'
 import { D20_LOOKS, currentLab, labBackground, labPanel, otherLab, setLab } from '../lab/labs'
@@ -13,6 +14,8 @@ import { loadShowcase } from './showcase'
 import type { Showcase, ShowcaseBackground } from './showcase'
 import { useReducedMotion } from '../lab/useReducedMotion'
 import { SHOT_WIDTH, shotHeight, shotSrc as mediaShotSrc, shotSrcSet } from '../media'
+import { OTHER_STORE_ASK, STORE_NAME, currentPlatform, otherStore } from '../platform'
+import type { Store } from '../platform'
 import './dice.css'
 
 /**
@@ -22,6 +25,8 @@ import './dice.css'
  * colors, chains, panel skins, die skin) in a puff of steam while the die is
  * still a blur, swaps the hero's two lines (src/lab/heroLines), lands, then
  * opens a card with a random dressed monster and a random corner of the app.
+ * The card's gold button is the visitor's store (both on a desktop), with
+ * Roll Again beside it.
  *
  * Everything heavy (three.js, the monster manifest) loads after the page
  * has, and nothing here is in the prerendered HTML.
@@ -70,7 +75,7 @@ function loadImage(src: string, srcSet?: string, sizes?: string) {
 
 const shotSrc = (name: string) => mediaShotSrc(name, 400)
 
-export default function D20Dock({ links }: { links: { ios: string; android: string } }) {
+export default function D20Dock({ links }: { links: Record<Store, string> }) {
   const [mounted, setMounted] = useState(false)
   const [shown, setShown] = useState(false)
   // No WebGL: a flat face of the die stands in, and rolling still works.
@@ -233,6 +238,9 @@ export default function D20Dock({ links }: { links: { ios: string; android: stri
 
   const headline = result ? rollHeadline(result.face) : null
   const media = result?.spotlight.media
+  const platform = currentPlatform()
+  const stores: Store[] = platform === 'desktop' ? ['ios', 'android'] : [platform]
+  const other = platform === 'desktop' ? null : otherStore(platform)
 
   return (
     <>
@@ -313,22 +321,36 @@ export default function D20Dock({ links }: { links: { ios: string; android: stri
           <p className="d20-card__line">{result.spotlight.line}</p>
           {headline.aside && <p className="d20-card__aside">{headline.aside}</p>}
 
-          <div className="d20-card__actions">
-            <button
-              type="button"
-              className="d20-again"
-              onClick={roll}
-              style={{ '--skin': `url(${result.buttonSkin})` } as CSSProperties}
-            >
+          <p className="d20-card__pitch">Train a monster like this one, free</p>
+          <div className="d20-card__actions" data-stores={stores.length}>
+            {stores.map((store, i) => {
+              const Icon = STORE_ICON[store]
+              return (
+                <a
+                  key={store}
+                  href={links[store]}
+                  className="d20-get"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  // The lab's fresh button skin on the first; App.css gives a second its own.
+                  style={i === 0 ? ({ '--skin': `url(${result.buttonSkin})` } as CSSProperties) : undefined}
+                >
+                  <Icon size={16} />
+                  {STORE_NAME[store]}
+                </a>
+              )
+            })}
+            <button type="button" className="d20-again" onClick={roll}>
               ROLL AGAIN
             </button>
-            <a href={links.ios} className="d20-store" target="_blank" rel="noopener noreferrer">
-              App Store
-            </a>
-            <a href={links.android} className="d20-store" target="_blank" rel="noopener noreferrer">
-              Google Play
-            </a>
           </div>
+          {other && (
+            <p className="d20-card__other">
+              <a href={links[other]} target="_blank" rel="noopener noreferrer">
+                {OTHER_STORE_ASK[other]}
+              </a>
+            </p>
+          )}
         </section>
       )}
 

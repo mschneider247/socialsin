@@ -121,9 +121,17 @@
   margin-bottom: 1.5rem;
 }
 
+/* The title with a dressed monster beside it (src/HeroMonster.tsx). */
+.hero-title-row {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 1.25rem;
+}
+
 .game-title {
   font-family: var(--font-display);
-  font-size: clamp(4.25rem, 16vw, 12rem);
+  font-size: clamp(3.6rem, 15vw, 12rem);
   font-weight: 700;
   line-height: 0.95;
   letter-spacing: 0.02em;
@@ -131,8 +139,67 @@
   text-shadow:
     0 0 40px rgba(var(--accent-rgb), 0.5),
     0 0 100px rgba(var(--accent-rgb), 0.2);
-  margin-bottom: 1.5rem;
   animation: title-pulse 5s ease-in-out infinite;
+}
+
+/* The art is a 3:4 frame with the monster in its middle half, so the box
+   runs wider than the monster and tucks its empty sides in with negative
+   margins. The prerendered box is empty; the monster fades in once loaded. */
+.hero-monster {
+  position: relative;
+  flex: 0 0 auto;
+  width: clamp(130px, 30vw, 330px);
+  aspect-ratio: 3 / 4;
+  margin: -8% -5% -8% -7%;
+  pointer-events: none;
+}
+
+/* A pool of lab light under its feet. */
+.hero-monster::before {
+  content: '';
+  position: absolute;
+  left: 18%;
+  right: 18%;
+  bottom: 16%;
+  height: 9%;
+  border-radius: 50%;
+  background: radial-gradient(ellipse, rgba(var(--accent-rgb), 0.35), transparent 70%);
+  opacity: 0;
+  transition: opacity 0.6s ease-out;
+}
+
+.hero-monster .specimen-figure {
+  filter: drop-shadow(0 0 24px rgba(var(--accent-rgb), 0.25));
+  opacity: 0;
+  transform: translateY(10px) scale(0.96);
+  transition:
+    opacity 0.6s ease-out,
+    transform 0.6s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+.hero-monster[data-ready] .specimen-figure,
+.hero-monster[data-ready]::before {
+  opacity: 1;
+}
+
+.hero-monster[data-ready] .specimen-figure {
+  transform: none;
+  animation: hero-monster-bob 4.5s ease-in-out 0.6s infinite;
+}
+
+@keyframes hero-monster-bob {
+  0%, 100% { transform: none; }
+  50%       { transform: translateY(-5px) rotate(-1deg); }
+}
+
+/* What it is, in plain words: no accent, no voice. */
+.hero-pitch {
+  font-size: clamp(1.05rem, 2.4vw, 1.35rem);
+  font-weight: 600;
+  line-height: 1.4;
+  color: var(--text);
+  text-wrap: balance;
+  margin-bottom: 1rem;
 }
 
 @keyframes title-pulse {
@@ -197,6 +264,54 @@
   gap: 1rem;
   flex-wrap: wrap;
   justify-content: center;
+}
+
+/* Both stores match in width, side by side or wrapped. */
+.hero-cta .btn {
+  min-width: 17rem;
+}
+
+/* On a phone (index.html sets <html data-platform>), its store is one big
+   button and the other a small link under it. Desktops, and visits without
+   the script, keep both buttons and no link. */
+.hero-other-store {
+  display: none;
+  margin-top: 1rem;
+  font-size: 0.9rem;
+}
+
+.hero-other-store a {
+  color: var(--text-muted);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  transition: color 0.18s ease-out;
+}
+
+.hero-other-store a:hover {
+  color: var(--accent);
+}
+
+.hero-other-store a:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+}
+
+:root[data-platform='ios'] .hero-other-store,
+:root[data-platform='android'] .hero-other-store {
+  display: block;
+}
+
+:root[data-platform='ios'] [data-store='android'].btn,
+:root[data-platform='ios'] .hero-other-store [data-store='ios'],
+:root[data-platform='android'] [data-store='ios'].btn,
+:root[data-platform='android'] .hero-other-store [data-store='android'] {
+  display: none;
+}
+
+:root[data-platform='ios'] .hero-cta .btn,
+:root[data-platform='android'] .hero-cta .btn {
+  padding: 1rem 2.25rem;
+  font-size: 1.1rem;
 }
 
 /* ── Buttons ── */
@@ -714,6 +829,104 @@
 .dl-card:nth-child(3n + 3) { --skin-l: var(--skin-l3); --skin-at: center bottom; }
 .feature-card:nth-child(4n + 4) { --skin-l: var(--skin-l4); --skin-at: right top; }
 
+/* ── Store bar (src/StoreBar.tsx) ──
+   Phones only, pinned to the bottom once the hero's button scrolls away.
+   Under the D20 card (44), and out of the way while one is open. */
+.store-bar {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 40;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding: 0.55rem 1rem calc(0.55rem + env(safe-area-inset-bottom, 0px));
+  background: rgba(var(--bg-rgb), 0.9);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border-top: 1px solid var(--border);
+  box-shadow: 0 -8px 24px rgba(0, 0, 0, 0.35);
+  transform: translateY(110%);
+  visibility: hidden;
+  transition:
+    transform 0.3s ease-out,
+    visibility 0s linear 0.3s;
+}
+
+.store-bar[data-shown='true'] {
+  transform: none;
+  visibility: visible;
+  transition: transform 0.3s ease-out;
+}
+
+:root:has(.d20-card) .store-bar[data-shown='true'] {
+  transform: translateY(110%);
+  visibility: hidden;
+  transition:
+    transform 0.3s ease-out,
+    visibility 0s linear 0.3s;
+}
+
+@media (min-width: 769px) {
+  .store-bar {
+    display: none;
+  }
+}
+
+.store-bar__text {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  line-height: 1.15;
+}
+
+.store-bar__name {
+  font-family: var(--font-display);
+  font-size: 1.05rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  color: var(--accent);
+  white-space: nowrap;
+}
+
+.store-bar__sub {
+  font-size: 0.78rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  color: var(--text-muted);
+  white-space: nowrap;
+}
+
+.store-bar__links {
+  display: flex;
+  gap: 0.5rem;
+}
+
+.store-bar__btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.6rem 1rem;
+  border-radius: var(--radius);
+  background: var(--skin-s1) 0 0 / 100% 100% no-repeat, var(--accent);
+  color: var(--on-accent);
+  font-size: 0.95rem;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  white-space: nowrap;
+}
+
+.store-bar__btn + .store-bar__btn {
+  background-image: var(--skin-s2);
+}
+
+.store-bar__btn:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
 /* ── Footer ── */
 .site-footer {
   padding: 2rem;
@@ -788,6 +1001,19 @@
   .hex-cell,
   .btn-primary::after {
     animation: none;
+  }
+
+  .hero-monster .specimen-figure,
+  .hero-monster[data-ready] .specimen-figure {
+    transform: none;
+    transition: opacity 0.6s ease-out;
+    animation: none;
+  }
+
+  .store-bar,
+  .store-bar[data-shown='true'],
+  :root:has(.d20-card) .store-bar[data-shown='true'] {
+    transition: none;
   }
 }
 
