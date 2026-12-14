@@ -25,7 +25,7 @@
   // under Analytics > Acquisition > Campaigns). Empty leaves App Store links
   // untouched. Set it and App Store installs show up by campaign in App Store
   // Connect.
-  var APPLE_PROVIDER_TOKEN = '';
+  var APPLE_PROVIDER_TOKEN = '127843417';
 
   // EEA (EU + Iceland, Liechtenstein, Norway), the UK and Switzerland.
   var COOKIE_CONSENT_REGIONS = [
